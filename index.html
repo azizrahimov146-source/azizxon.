@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mahsulotlar buyurtmasi (JS to'liq funksional)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+      color: #0f172a;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Yuqori panel: Jonli soat va Mijoz nomi inputi */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .live-clock {
+      color: #10b981;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .customer-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .customer-input:focus {
+      border-color: #10b981;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      margin-top: 8px;
+    }
+
+    .category-title {
+      color: #10b981;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .category-line {
+      height: 1px;
+      background-color: #e2e8f0;
+      width: 100%;
+    }
+
+    .product-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .product-info {
+      flex: 1;
+    }
+
+    .product-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+
+    .product-unit-price {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .right-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .counter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .circle-btn:hover {
+      border-color: #10b981;
+      color: #10b981;
+      background-color: #f0fdf4;
+    }
+
+    .qty-rect {
+      min-width: 42px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+      background-color: #f8fafc;
+    }
+
+    .item-subtotal {
+      font-size: 13px;
+      font-weight: 600;
+      color: #10b981;
+    }
+
+    /* Jami summa va chegirma bloki */
+    .summary-footer {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .discount-hint {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 3px solid #10b981;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .total-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .price-box {
+      text-align: right;
+    }
+
+    .old-price {
+      display: block;
+      font-size: 14px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .discount-price {
+      display: block;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ef4444; /* Qizil rangda chegirmali narx */
+    }
+
+    .normal-price {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .order-btn {
+      flex: 1;
+      text-align: center;
+      background-color: #10b981;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .order-btn:hover {
+      background-color: #059669;
+    }
+
+    .share-btn {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .share-btn:hover {
+      background-color: #334155;
+    }
+
+    /* Xatolik va Saqlangan buyurtma cheki */
+    .error-msg {
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .receipt-box {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f0fdf4;
+      border: 1px dashed #10b981;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #064e3b;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 1. Vaqt va soat paneli -->
+  <div class="top-bar">
+    <span>Joriy vaqt:</span>
+    <span class="live-clock" id="liveClock">00:00:00</span>
+  </div>
+
+  <!-- Input event uchun mijoz ismi -->
+  <input type="text" id="customerName" class="customer-input" placeholder="Ismingizni kiriting (ixtiyoriy)...">
+
+  <!-- Mahsulotlar ro'yxati JS orqali shu yerga chiqadi -->
+  <div id="productsContainer"></div>
+
+  <!-- Jami summa va chegirma -->
+  <div class="summary-footer">
+    <div class="discount-hint" id="discountHint">
+      50 000 so'mdan oshgan buyurtmalarga <b>10% chegirma</b> beriladi!
+    </div>
+
+    <div class="total-row">
+      <span class="total-label">Jami summa:</span>
+      <div class="price-box" id="totalPriceBox">
+        <span class="normal-price">0 so'm</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <a href="#receipt" class="order-btn" id="orderBtn">Buyurtma berish</a>
+      <button type="button" class="share-btn" id="shareBtn">Ulashish</button>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="receipt-box" id="receiptBox"></div>
+  </div>
+</div>
+
+<script>
+  // 1. OBYEKT VA MASSIV (nom, narx, soni, kategoriya)
+  const mahsulotlar = [
+    { id: 1, kategoriya: "Ichimliklar", nom: "Ko'k choy", narx: 5000, soni: 1 },
+    { id: 2, kategoriya: "Ichimliklar", nom: "Qora qahva", narx: 12000, soni: 0 },
+    { id: 3, kategoriya: "Shirinliklar", nom: "Asalli tort (bo'lak)", narx: 18000, soni: 2 },
+    { id: 4, kategoriya: "Shirinliklar", nom: "Shokoladli kruassan", narx: 15000, soni: 0 }
+  ];
+
+  let mijozIsmi = "";
+  let oxirgiBuyurtmaMatni = "";
+
+  // DOM elementlarini tanlash (querySelector)
+  const productsContainer = document.querySelector("#productsContainer");
+  const totalPriceBox = document.querySelector("#totalPriceBox");
+  const discountHint = document.querySelector("#discountHint");
+  const liveClock = document.querySelector("#liveClock");
+  const customerInput = document.querySelector("#customerName");
+  const orderBtn = document.querySelector("#orderBtn");
+  const shareBtn = document.querySelector("#shareBtn");
+  const errorMsg = document.querySelector("#errorMsg");
+  const receiptBox = document.querySelector("#receiptBox");
+
+  // Raqamni chiroyli formatlash funksiyasi (parametrli funksiya)
+  function formatSum(summa) {
+    return summa.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  }
+
+  // 2. VAQT VA SETINTERVAL (Har 1 soniyada joriy vaqt yangilanadi)
+  function soatniYangila() {
+    const hozir = new Date();
+    const soat = hozir.getHours()
+    const daqiqa = hozir.getMinutes()
+    const soniya =hozir.getSeconds()
+    liveClock.innerHTML = `${soat}:${daqiqa}:${soniya}`;
+  }
+  soatniYangila();
+  setInterval(soatniYangila, 1000);
+
+  // 3. MASSIV METODLARI: map, filter, reduce va CALLBACK FUNKSIYA
+  function hisobVaChizish(callback) {
+    let joriyKategoriya = "";
+
+    // map() orqali har bir mahsulot uchun HTML yaratish
+    const htmlRoyxat = mahsulotlar.map((item) => {
+      let katHtml = "";
+      if (item.kategoriya !== joriyKategoriya) {
+        joriyKategoriya = item.kategoriya;
+        katHtml = `
+          <div class="category-header">
+            <span class="category-title">${item.kategoriya}</span>
+            <div class="category-line"></div>
+          </div>
+        `;
+      }
+
+      const itemJami = item.narx * item.soni;
+
+      return `
+        ${katHtml}
+        <div class="product-card">
+          <div class="product-info">
+            <div class="product-name">${item.nom}</div>
+            <div class="product-unit-price">${formatSum(item.narx)} / dona</div>
+          </div>
+          <div class="right-side">
+            <div class="counter-group">
+              <button type="button" class="circle-btn" onclick="sonniOzgartir(${item.id}, -1)">−</button>
+              <div class="qty-rect">${item.soni}</div>
+              <button type="button" class="circle-btn" onclick="sonniOzgartir(${item.id}, 1)">+</button>
+            </div>
+            <div class="item-subtotal">${formatSum(itemJami)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    productsContainer.innerHTML = htmlRoyxat;
+
+    // reduce() orqali umumiy summani hisoblash
+    const aslSumma = mahsulotlar.reduce((yigindi, item) => yigindi + (item.narx * item.soni), 0);
+
+    // 4. CHEGIRMA MANTIQI: 50 000 so'mdan oshsa 10% chegirma
+    if (aslSumma > 50000) {
+      const chegirmaSumma = Math.round(aslSumma * 0.9);
+      totalPriceBox.innerHTML = `
+        <span class="old-price">${formatSum(aslSumma)}</span>
+        <span class="discount-price">${formatSum(chegirmaSumma)} (-10%)</span>
+      `;
+      discountHint.innerHTML = `Tabriklaymiz! <b>10% chegirma</b> qo'llanildi.`;
+    } else {
+      const qolganSumma = 50001 - aslSumma;
+      totalPriceBox.innerHTML = `<span class="normal-price">${formatSum(aslSumma)}</span>`;
+      discountHint.innerHTML = `10% chegirma uchun yana <b>${formatSum(qolganSumma)}</b> lik mahsulot qo'shing.`;
+    }
+
+    // Agar callback funksiya berilgan bo'lsa, uni ishga tushirish
+    if (typeof callback === "function") {
+      callback(aslSumma);
+    }
+  }
+
+  // Parametrli funksiya: "-" va "+" bosilganda darhol qiymatni o'zgartiradi
+  function sonniOzgartir(id, ozgarish) {
+    const mahsulot = mahsulotlar.find(m => m.id === id);
+    if (mahsulot) {
+      const yangiSoni = mahsulot.soni + ozgarish;
+      if (yangiSoni >= 0) {
+        mahsulot.soni = yangiSoni;
+        errorMsg.style.display = "none";
+        hisobVaChizish();
+      }
+    }
+  }
+
+  // 5. EVENTLAR: input, click, share
+  // Input hodisasi
+  customerInput.addEventListener("input", (e) => {
+    mijozIsmi = e.target.value.trim();
+  });
+
+  // Click hodisasi (Buyurtma berish va tekshiruv)
+  orderBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+
+    // filter() orqali faqat soni 0 dan katta bo'lgan mahsulotlarni ajratib olish
+    const tanlanganlar = mahsulotlar.filter(item => item.soni > 0);
+
+    // Tekshiruv: bo'sh buyurtma (0 ta) yuborilmaydi
+    if (tanlanganlar.length === 0) {
+      errorMsg.innerHTML = "Xatolik: Kamida 1 ta mahsulot tanlang! Bo'sh buyurtma yuborilmaydi.";
+      errorMsg.style.display = "block";
+      receiptBox.style.display = "none";
+      return;
+    }
+
+    errorMsg.style.display = "none";
+
+    // Date obyekti: buyurtma qilingan sana va vaqt
+    const sanaObyekti = new Date();
+    const buyurtmaSanasi = sanaObyekti.toLocaleDateString("uz-UZ") + " " + sanaObyekti.toLocaleTimeString("uz-UZ");
+
+    const aslSumma = tanlanganlar.reduce((sum, item) => sum + item.narx * item.soni, 0);
+    const yakuniySumma = aslSumma > 50000 ? Math.round(aslSumma * 0.9) : aslSumma;
+
+    const royxatMatni = tanlanganlar
+      .map(item => `• ${item.nom} (${item.soni} dona) — ${formatSum(item.narx * item.soni)}`)
+      .join("<br>");
+
+    const mijozQatori = mijozIsmi ? `<b>Mijoz:</b> ${mijozIsmi}<br>` : "";
+    const chegirmaQatori = aslSumma > 50000
+      ? `<b>Asl narx:</b> <s>${formatSum(aslSumma)}</s><br><b>Chegirmali jami (-10%):</b> <span style="color:#ef4444">${formatSum(yakuniySumma)}</span>`
+      : `<b>Jami summa:</b> ${formatSum(yakuniySumma)}`;
+
+    // Saqlash: buyurtma matni sahifada chiqadi
+    receiptBox.innerHTML = `
+      <strong>✅ Buyurtma qabul qilindi!</strong><br>
+      ${mijozQatori}
+      <b>Sana:</b> ${buyurtmaSanasi}<br><br>
+      ${royxatMatni}<br><br>
+      ${chegirmaQatori}
+    `;
+    receiptBox.style.display = "block";
+
+    // Share event uchun oddiy matn ko'rinishini saqlab qo'yamiz
+    oxirgiBuyurtmaMatni = `Buyurtma (${buyurtmaSanasi}):\n` +
+      tanlanganlar.map(i => `- ${i.nom}: ${i.soni} ta`).join("\n") +
+      `\nJami: ${formatSum(yakuniySumma)}`;
+  });
+
+  // Share hodisasi (Web Share API + fallback)
+  shareBtn.addEventListener("click", async () => {
+    if (!oxirgiBuyurtmaMatni) {
+      errorMsg.innerHTML = "Avval 'Buyurtma berish' tugmasini bosib buyurtmani shakllantiring.";
+      errorMsg.style.display = "block";
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Mening buyurtmam",
+          text: oxirgiBuyurtmaMatni
+        });
+      } catch (err) {
+        console.log("Ulashish bekor qilindi");
+      }
+    } else {
+      // Agar kompyuter brauzerida share qo'llab-quvvatlanmasa, buferga nusxalaydi
+      navigator.clipboard.writeText(oxirgiBuyurtmaMatni);
+      alert("Buyurtma matni nusxalandi:\n\n" + oxirgiBuyurtmaMatni);
+    }
+  });
+
+  
+  hisobVaChizish((boshlangichSumma) => {
+    console.log("Dastlabki hisoblangan summa:", boshlangichSumma);
+  });
+</script>
+
+</body>
+</html>
